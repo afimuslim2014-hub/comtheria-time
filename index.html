@@ -1,30 +1,33 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Comtheria Time</title>
+
   <style>
     :root {
       --bg: #07111b;
-      --panel: rgba(12,25,36,0.95);
-      --line: rgba(122,168,255,0.22);
-      --line-strong: rgba(122,168,255,0.5);
+      --panel: rgba(12, 25, 36, 0.95);
+      --line: rgba(122, 168, 255, 0.22);
+      --line-strong: rgba(122, 168, 255, 0.5);
       --text: #edf8ff;
       --muted: #a6c7da;
-      --day-glow: rgba(119,240,209,0.28);
-      --night-glow: rgba(129,124,255,0.28);
+      --day-glow: rgba(119, 240, 209, 0.28);
+      --night-glow: rgba(129, 124, 255, 0.28);
       --gold: #f6d67d;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      padding: 18px;
       background: var(--bg);
       color: var(--text);
-      padding: 18px;
+      font-family: Arial, sans-serif;
       transition: background 0.8s ease;
     }
 
@@ -33,91 +36,95 @@
     }
 
     .box {
+      position: relative;
       max-width: 900px;
       margin: 0 auto;
+      padding: 20px;
+      overflow: hidden;
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-      position: relative;
-      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
 
     .box::before {
-      content: "";
       position: absolute;
       inset: -30% -20% auto auto;
       width: 360px;
       height: 360px;
-      background: radial-gradient(circle, rgba(255,255,255,0.08), transparent 60%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 60%);
+      content: "";
       pointer-events: none;
     }
 
-    h1 { margin-top: 0; }
+    h1 {
+      margin-top: 0;
+    }
 
-    .small { color: var(--muted); }
+    .small,
+    .season span {
+      color: var(--muted);
+    }
 
     .time {
+      margin: 16px 0;
       font-size: 42px;
       font-weight: 700;
       letter-spacing: 2px;
-      margin: 16px 0;
-      text-shadow: 0 0 12px rgba(255,255,255,0.18);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.18);
     }
 
-    .badge {
+    .badge,
+    .phase-badge {
       display: inline-block;
       padding: 8px 12px;
       border-radius: 999px;
-      background: rgba(119,240,209,0.12);
-      border: 1px solid rgba(119,240,209,0.35);
-      color: #baf9eb;
       font-size: 12px;
+      font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
-      font-weight: 700;
+    }
+
+    .badge {
+      background: rgba(119, 240, 209, 0.12);
+      border: 1px solid rgba(119, 240, 209, 0.35);
+      color: #baf9eb;
     }
 
     .phase-badge {
-      display: inline-block;
       padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--line-strong);
       color: #fff;
-      background: rgba(255,255,255,0.04);
-      box-shadow: 0 0 0 rgba(0,0,0,0);
       transition: all 0.6s ease;
     }
 
     .phase-badge.day {
-      background: linear-gradient(135deg, rgba(119,240,209,0.18), rgba(138,211,255,0.12));
-      border-color: rgba(119,240,209,0.55);
+      background: linear-gradient(135deg, rgba(119, 240, 209, 0.18), rgba(138, 211, 255, 0.12));
+      border-color: rgba(119, 240, 209, 0.55);
       box-shadow: 0 0 18px var(--day-glow);
     }
 
     .phase-badge.night {
-      background: linear-gradient(135deg, rgba(129,124,255,0.2), rgba(90,98,255,0.12));
-      border-color: rgba(148,146,255,0.6);
+      background: linear-gradient(135deg, rgba(129, 124, 255, 0.2), rgba(90, 98, 255, 0.12));
+      border-color: rgba(148, 146, 255, 0.6);
       box-shadow: 0 0 18px var(--night-glow);
     }
 
     select {
       width: 100%;
-      padding: 12px;
       margin-top: 12px;
-      border-radius: 10px;
+      padding: 12px;
+      background: rgba(9, 15, 20, 0.9);
       border: 1px solid var(--line);
-      background: rgba(9,15,20,0.9);
+      border-radius: 10px;
       color: white;
       font-size: 16px;
     }
 
-    ul { line-height: 1.8; }
+    ul {
+      line-height: 1.8;
+    }
 
     .months {
       display: grid;
@@ -127,60 +134,79 @@
     }
 
     .month {
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-      background: rgba(255,255,255,0.02);
       color: #dfeffc;
+      text-align: center;
       transition: all 0.3s ease;
     }
 
     .month.current {
-      background: rgba(122,168,255,0.12);
+      background: rgba(122, 168, 255, 0.12);
       border-color: var(--line-strong);
-      box-shadow: 0 0 12px rgba(122,168,255,0.15);
+      box-shadow: 0 0 12px rgba(122, 168, 255, 0.15);
     }
 
     .current-season-banner {
       margin: 14px 0 18px;
       padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(246, 214, 125, 0.12), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(246, 214, 125, 0.35);
       border-radius: 12px;
-      border: 1px solid rgba(246,214,125,0.35);
-      background: linear-gradient(135deg, rgba(246,214,125,0.12), rgba(255,255,255,0.02));
       color: #fff1c1;
       font-weight: 700;
       letter-spacing: 0.5px;
-      box-shadow: 0 0 14px rgba(246,214,125,0.12);
+      box-shadow: 0 0 14px rgba(246, 214, 125, 0.12);
     }
 
     .season {
-      padding: 10px 12px;
-      border-radius: 12px;
       margin-bottom: 10px;
-      border: 1px solid rgba(122,168,255,0.18);
-      background: rgba(255,255,255,0.02);
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(122, 168, 255, 0.18);
+      border-radius: 12px;
       color: #dfeffc;
       transition: 0.2s ease;
     }
 
     .season.active {
-      border-color: rgba(119,240,209,0.6);
-      background: rgba(119,240,209,0.08);
-      box-shadow: 0 0 12px rgba(119,240,209,0.12);
+      background: rgba(119, 240, 209, 0.08);
+      border-color: rgba(119, 240, 209, 0.6);
+      box-shadow: 0 0 12px rgba(119, 240, 209, 0.12);
     }
 
-    .season strong { display: block; margin-bottom: 4px; }
-    .season span { color: #a6c7da; }
+    .season strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .season .description {
+      display: block;
+      margin-top: 5px;
+      color: #d5e5f1;
+    }
 
     #rpYearCountdown {
-      margin-top: 12px;
       display: inline-block;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .months {
+        grid-template-columns: repeat(2, minmax(110px, 1fr));
+      }
+
+      .time {
+        font-size: 36px;
+      }
     }
   </style>
 </head>
+
 <body>
-  <div class="box">
+  <main class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
       <h1>Comtheria Time</h1>
       <span class="badge">@everyone Update</span>
@@ -191,14 +217,16 @@
     <div class="time" id="rpTime">00:00</div>
     <div class="phase-badge" id="phase">Day</div>
 
-    <div id="currentSeasonBanner" class="current-season-banner">Current Season: --</div>
+    <div id="currentSeasonBanner" class="current-season-banner">
+      Current Season: --
+    </div>
 
     <div class="badge" id="rpYearCountdown">Next RP Year: --</div>
 
     <p><strong>Malaysia Time:</strong> <span id="myTime">--:--</span></p>
-    <p><strong>Your Timezone:</strong> <span id="localTime">--:--</span></p>
+    <p><strong>Selected Timezone:</strong> <span id="localTime">--:--</span></p>
 
-    <select id="timezoneSelect"></select>
+    <select id="timezoneSelect" aria-label="Select a timezone"></select>
 
     <h3>Rules</h3>
     <ul>
@@ -209,7 +237,7 @@
       <li>1 RP hour = 20 real-life minutes.</li>
       <li>Day and night alternate every RP hour.</li>
       <li>RP time is anchored to Malaysia time.</li>
-      <li>Timezone differences may make it look earlier or later.</li>
+      <li>Timezone differences may make the displayed local time look earlier or later.</li>
     </ul>
 
     <h3>Seasons</h3>
@@ -217,7 +245,7 @@
 
     <h3>Months</h3>
     <div class="months" id="months"></div>
-  </div>
+  </main>
 
   <script>
     const timezoneOptions = [
@@ -275,7 +303,7 @@
       { label: "Canada (Toronto)", value: "America/Toronto" },
       { label: "Canada (Montreal)", value: "America/Toronto" },
       { label: "Canada (Vancouver)", value: "America/Vancouver" },
-      { label: "Canada (Calbary)", value: "America/Edmonton" },
+      { label: "Canada (Calgary)", value: "America/Edmonton" },
       { label: "Canada (Halifax)", value: "America/Halifax" },
       { label: "United States (New York)", value: "America/New_York" },
       { label: "United States (Los Angeles)", value: "America/Los_Angeles" },
@@ -300,45 +328,82 @@
     ];
 
     const monthNames = [
-      "January","February","March","April","May","June",
-      "July","August","September","October","November","December"
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
     ];
 
+    // Season dates are interpreted as DD/MM/YYYY and use Malaysia time (UTC+8).
     const seasons = [
-      { title: "Season 1 / Era of Beginning", start: new Date("2026-08-16T00:00:00+08:00"), end: new Date("2026-10-08T23:59:59+08:00") },
-      { title: "Season 2 / GREAT Economic Booming", start: new Date("2026-10-15T00:00:00+08:00"), end: new Date("2026-12-01T23:59:59+08:00") },
-      { title: "Season 3 / Era of COLONIALISM", start: new Date("2026-12-21T00:00:00+08:00"), end: new Date("2027-06-01T23:59:59+08:00") },
-      { title: "Season 4 / Era of IMPERIALISM", start: new Date("2027-06-15T00:00:00+08:00"), end: new Date("2027-11-10T23:59:59+08:00") }
+      {
+        title: "Season 1 / Era of Beginning",
+        start: new Date("2026-08-16T00:00:00+08:00"),
+        end: new Date("2026-10-08T23:59:59+08:00")
+      },
+      {
+        title: "Season 2 / GREAT Economic Booming",
+        start: new Date("2026-10-15T00:00:00+08:00"),
+        end: new Date("2026-12-01T23:59:59+08:00")
+      },
+      {
+        title: "Season 3 / Era of COLONIALISM",
+        start: new Date("2026-12-21T00:00:00+08:00"),
+        end: new Date("2027-06-01T23:59:59+08:00")
+      },
+      {
+        title: "Season 4 / Era of IMPERIALISM",
+        start: new Date("2027-06-15T00:00:00+08:00"),
+        end: new Date("2027-11-10T23:59:59+08:00")
+      },
+      {
+        title: "Season 5 / Era of Globalist",
+        start: new Date("2027-11-12T00:00:00+08:00"),
+        end: new Date("2028-01-01T23:59:59+08:00"),
+        description: "2000s-era technology unlocked."
+      },
+      {
+        title: "Season 6 / Era of Covïona",
+        start: new Date("2028-01-02T00:00:00+08:00"),
+        end: new Date("2028-04-25T23:59:59+08:00")
+      },
+      {
+        title: "Season 7 / Era of Deçonlerva",
+        start: new Date("2028-05-12T00:00:00+08:00"),
+        end: new Date("2031-08-31T23:59:59+08:00")
+      }
     ];
 
     const RP_MONTH_DAYS = 30;
     const RP_YEAR_MONTHS = 12;
     const REAL_MS_PER_RP_DAY = 8 * 60 * 60 * 1000;
     const REAL_MS_PER_RP_HOUR = 20 * 60 * 1000;
+    const RP_YEAR_REAL_MS =
+      RP_YEAR_MONTHS * RP_MONTH_DAYS * REAL_MS_PER_RP_DAY;
+
     const START_DATE = new Date("2026-09-25T17:44:00+08:00");
     const START_YEAR = 3;
-    const RP_YEAR_TARGET = new Date("2027-01-23T17:44:00+08:00");
 
-    const selectEl = document.getElementById("timezoneSelect");
-    timezoneOptions.forEach(option => {
-      const opt = document.createElement("option");
-      opt.value = option.value;
-      opt.textContent = option.label;
-      if (option.value === "Asia/Kuala_Lumpur") opt.selected = true;
-      selectEl.appendChild(opt);
+    const timezoneSelect = document.getElementById("timezoneSelect");
+
+    timezoneOptions.forEach((option) => {
+      const element = document.createElement("option");
+      element.value = option.value;
+      element.textContent = option.label;
+      element.selected = option.value === "Asia/Kuala_Lumpur";
+      timezoneSelect.appendChild(element);
     });
 
-    const monthsEl = document.getElementById("months");
-    monthNames.forEach((name, index) => {
-      const div = document.createElement("div");
-      div.className = "month" + (index === 0 ? " current" : "");
-      div.textContent = name;
-      monthsEl.appendChild(div);
+    const monthsElement = document.getElementById("months");
+
+    monthNames.forEach((name) => {
+      const element = document.createElement("div");
+      element.className = "month";
+      element.textContent = name;
+      monthsElement.appendChild(element);
     });
 
-    function formatTime(date, tz) {
+    function formatTime(date, timeZone) {
       return new Intl.DateTimeFormat("en-GB", {
-        timeZone: tz,
+        timeZone,
         hour: "2-digit",
         minute: "2-digit",
         hour12: false
@@ -346,24 +411,33 @@
     }
 
     function formatDateShort(date) {
-      const d = new Date(date);
-      const day = String(d.getDate()).padStart(2, "0");
-      const month = String(d.getMonth() + 1).padStart(2, "0");
-      const year = d.getFullYear();
-      return `${day}/${month}/${year}`;
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kuala_Lumpur",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).format(date);
     }
 
     function getRpState(now) {
       const elapsedMs = now.getTime() - START_DATE.getTime();
       const totalRpDays = Math.floor(elapsedMs / REAL_MS_PER_RP_DAY);
       const totalMonths = Math.floor(totalRpDays / RP_MONTH_DAYS);
-      const monthIndex = totalMonths % RP_YEAR_MONTHS;
-      const yearNumber = START_YEAR + Math.floor(totalMonths / RP_YEAR_MONTHS);
-      const dayOfMonth = (totalRpDays % RP_MONTH_DAYS) + 1;
+
+      const monthIndex =
+        ((totalMonths % RP_YEAR_MONTHS) + RP_YEAR_MONTHS) % RP_YEAR_MONTHS;
+
+      const yearNumber =
+        START_YEAR + Math.floor(totalMonths / RP_YEAR_MONTHS);
+
+      const dayOfMonth =
+        ((totalRpDays % RP_MONTH_DAYS) + RP_MONTH_DAYS) % RP_MONTH_DAYS + 1;
 
       const rpHoursElapsed = Math.floor(elapsedMs / REAL_MS_PER_RP_HOUR);
-      const rpHour = rpHoursElapsed % 24;
-      const rpMinute = Math.floor((elapsedMs % REAL_MS_PER_RP_HOUR) / (60 * 1000));
+      const rpHour = ((rpHoursElapsed % 24) + 24) % 24;
+      const rpMinute = Math.floor(
+        (elapsedMs % REAL_MS_PER_RP_HOUR) / (60 * 1000)
+      );
 
       return {
         currentMonth: monthNames[monthIndex],
@@ -375,93 +449,125 @@
     }
 
     function getCurrentSeason(now) {
-      return seasons.find((season) => now >= season.start && now <= season.end) || null;
+      return seasons.find((season) =>
+        now >= season.start && now <= season.end
+      ) || null;
+    }
+
+    function getNextSeason(now) {
+      return seasons.find((season) => season.start > now) || null;
     }
 
     function renderSeasons(now) {
       const seasonList = document.getElementById("seasonList");
-      seasonList.innerHTML = "";
+      seasonList.replaceChildren();
 
       const currentSeason = getCurrentSeason(now);
 
       seasons.forEach((season) => {
-        const el = document.createElement("div");
-        const active = currentSeason && season.title === currentSeason.title;
-        el.className = "season" + (active ? " active" : "");
-        el.innerHTML = `
-          <strong>${season.title}</strong>
-          <span>${formatDateShort(season.start)} - ${formatDateShort(season.end)}</span>
-        `;
-        seasonList.appendChild(el);
+        const element = document.createElement("div");
+        const isActive = currentSeason === season;
+        element.className = isActive ? "season active" : "season";
+
+        const title = document.createElement("strong");
+        title.textContent = season.title;
+
+        const dates = document.createElement("span");
+        dates.textContent =
+          `${formatDateShort(season.start)} - ${formatDateShort(season.end)}`;
+
+        element.append(title, dates);
+
+        if (season.description) {
+          const description = document.createElement("span");
+          description.className = "description";
+          description.textContent = season.description;
+          element.appendChild(description);
+        }
+
+        seasonList.appendChild(element);
       });
 
-      const futureEl = document.createElement("div");
-      futureEl.className = "season";
-      futureEl.innerHTML = "<strong>Future Season coming soon in 1/6/2027</strong>";
-      seasonList.appendChild(futureEl);
-
       const banner = document.getElementById("currentSeasonBanner");
+
       if (currentSeason) {
         banner.textContent = `Current Season: ${currentSeason.title}`;
       } else {
-        banner.textContent = "Current Season: Future Season coming soon";
+        const nextSeason = getNextSeason(now);
+        banner.textContent = nextSeason
+          ? `No active season. Next: ${nextSeason.title}`
+          : "No active or upcoming season.";
       }
     }
 
-    function updateRpYearCountdown() {
-      const now = new Date();
-      const diff = RP_YEAR_TARGET.getTime() - now.getTime();
+    function updateRpYearCountdown(now) {
+      const elapsedMs = now.getTime() - START_DATE.getTime();
+      const completedYears = Math.max(
+        0,
+        Math.floor(elapsedMs / RP_YEAR_REAL_MS)
+      );
+      const nextYearStart =
+        START_DATE.getTime() + (completedYears + 1) * RP_YEAR_REAL_MS;
+      const difference = nextYearStart - now.getTime();
+      const element = document.getElementById("rpYearCountdown");
 
-      const el = document.getElementById("rpYearCountdown");
-
-      if (diff <= 0) {
-        el.textContent = "Next RP Year: Now";
+      if (difference <= 0) {
+        element.textContent = "Next RP Year: Now";
         return;
       }
 
-      const totalSeconds = Math.floor(diff / 1000);
+      const totalSeconds = Math.floor(difference / 1000);
       const days = Math.floor(totalSeconds / 86400);
       const hours = Math.floor((totalSeconds % 86400) / 3600);
       const minutes = Math.floor((totalSeconds % 3600) / 60);
       const seconds = totalSeconds % 60;
+      const nextYearNumber = START_YEAR + completedYears + 1;
 
-      el.textContent =
-        `Next RP Year: ${days}d ${String(hours).padStart(2,"0")}h ${String(minutes).padStart(2,"0")}m ${String(seconds).padStart(2,"0")}s`;
+      element.textContent =
+        `Year ${nextYearNumber} begins in: ${days}d ` +
+        `${String(hours).padStart(2, "0")}h ` +
+        `${String(minutes).padStart(2, "0")}m ` +
+        `${String(seconds).padStart(2, "0")}s`;
     }
 
     function update() {
       const now = new Date();
-      const malaysia = formatTime(now, "Asia/Kuala_Lumpur");
-      const tz = document.getElementById("timezoneSelect").value;
-      const local = formatTime(now, tz);
+      const malaysiaTime = formatTime(now, "Asia/Kuala_Lumpur");
+      const selectedTime = formatTime(now, timezoneSelect.value);
 
-      document.getElementById("myTime").textContent = malaysia;
-      document.getElementById("localTime").textContent = local;
+      document.getElementById("myTime").textContent = malaysiaTime;
+      document.getElementById("localTime").textContent = selectedTime;
 
       const rpState = getRpState(now);
-      document.getElementById("rpDate").textContent = `${rpState.dayOfMonth} ${rpState.currentMonth}, Year ${rpState.yearNumber}`;
+
+      document.getElementById("rpDate").textContent =
+        `${rpState.dayOfMonth} ${rpState.currentMonth}, Year ${rpState.yearNumber}`;
 
       document.getElementById("rpTime").textContent =
-        String(rpState.rpHour).padStart(2, "0") + ":" + String(rpState.rpMinute).padStart(2, "0");
+        `${String(rpState.rpHour).padStart(2, "0")}:` +
+        `${String(rpState.rpMinute).padStart(2, "0")}`;
 
-      const phase = (rpState.rpHour % 2 === 0) ? "Day" : "Night";
-      const phaseEl = document.getElementById("phase");
-      phaseEl.textContent = phase;
-      phaseEl.classList.toggle("day", phase === "Day");
-      phaseEl.classList.toggle("night", phase === "Night");
+      const phase = rpState.rpHour % 2 === 0 ? "Day" : "Night";
+      const phaseElement = document.getElementById("phase");
 
+      phaseElement.textContent = phase;
+      phaseElement.classList.toggle("day", phase === "Day");
+      phaseElement.classList.toggle("night", phase === "Night");
       document.body.classList.toggle("night", phase === "Night");
 
-      const monthCells = document.querySelectorAll(".month");
-      monthCells.forEach((cell, index) => {
-        cell.classList.toggle("current", monthNames[index] === rpState.currentMonth);
+      document.querySelectorAll(".month").forEach((element, index) => {
+        element.classList.toggle(
+          "current",
+          monthNames[index] === rpState.currentMonth
+        );
       });
 
       renderSeasons(now);
-      updateRpYearCountdown();
+      updateRpYearCountdown(now);
     }
 
-    document.getElementById("timezoneSelect").addEventListener("change", update);
+    timezoneSelect.addEventListener("change", update);
+
     update();
     setInterval(update, 1000);
   </script>
